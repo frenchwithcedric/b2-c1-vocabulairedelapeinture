@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Atelier Pictural — FLE B2/C1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf8f5;
+            color: #1e293b;
+        }
+        h1, h2, .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-badge {
+            animation: pulseBadge 0.6s ease-out;
+        }
+        @keyframes pulseBadge {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        /* Custom scrollbar for lexicon modal/drawer */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Top Gamified Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('lexique')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-rose-700 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-stone-900 leading-tight">L'Atelier Pictural</h1>
+                    <span class="text-xs font-medium uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">FLE B2–C1</span>
+                </div>
+            </div>
+
+            <!-- Gamification Stats -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Rank / Title -->
+                <div class="hidden md:flex flex-col items-end">
+                    <span class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Statut</span>
+                    <span id="user-rank" class="text-sm font-bold text-stone-800">Apprenti Rapin</span>
+                </div>
+
+                <!-- Streak -->
+                <div class="flex items-center gap-1.5 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl" title="Série de bonnes réponses consécutives">
+                    <span class="text-base">🔥</span>
+                    <span id="streak-count" class="font-bold text-orange-700 text-sm">0</span>
+                </div>
+
+                <!-- XP Score -->
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+                    <span class="text-base">✨</span>
+                    <span id="xp-count" class="font-bold text-amber-800 text-sm">0 XP</span>
+                </div>
+
+                <!-- Quick Lexicon Drawer Button -->
+                <button onclick="toggleLexiconDrawer()" class="flex items-center gap-1.5 bg-stone-800 hover:bg-stone-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition shadow-sm">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span>Aide-mémoire</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stepper / Page Navigation Bar -->
+        <nav class="bg-stone-100/80 border-t border-stone-200/80">
+            <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between overflow-x-auto gap-2" id="nav-stepper">
+                <!-- Buttons injected via JS -->
+            </div>
+        </nav>
+    </header>
+
+    <!-- Encouraging Toast Banner -->
+    <div id="encouragement-banner" class="max-w-4xl w-full mx-auto px-4 mt-4 hidden">
+        <div id="encouragement-card" class="p-4 rounded-2xl border flex items-center justify-between gap-4 shadow-sm transition-all">
+            <div class="flex items-center gap-3">
+                <span id="encouragement-icon" class="text-2xl">🎨</span>
+                <div>
+                    <p id="encouragement-title" class="font-bold text-sm sm:text-base"></p>
+                    <p id="encouragement-msg" class="text-xs sm:text-sm opacity-90"></p>
+                </div>
+            </div>
+            <button onclick="hideEncouragement()" class="text-stone-400 hover:text-stone-700 p-1">✕</button>
+        </div>
+    </div>
+
+    <!-- Main Single-Page View Container -->
+    <main id="app-view" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- Dynamic Content Rendered Here -->
+    </main>
+
+    <!-- Slide-over Quick Lexicon Drawer -->
+    <div id="lexicon-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-xs" onclick="toggleLexiconDrawer()"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col border-l border-stone-200">
+            <div class="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+                <div>
+                    <h3 class="font-bold text-stone-900 serif-title text-lg">Carnet d'Atelier (29 termes)</h3>
+                    <p class="text-xs text-stone-500">Consultez une définition à tout moment</p>
+                </div>
+                <button onclick="toggleLexiconDrawer()" class="p-2 rounded-xl hover:bg-stone-200 text-stone-600 transition">✕</button>
+            </div>
+            <div class="p-3 border-b border-stone-100">
+                <input type="text" id="drawer-search" oninput="filterDrawerLexicon()" placeholder="Rechercher un terme (ex: empâtement, glacis...)" class="w-full px-3.5 py-2 text-sm bg-stone-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div id="drawer-content" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <!-- Lexicon items injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200 bg-white py-4 mt-12">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-2">
+            <p>Atelier de perfectionnement lexical — Niveau B2/C1 (Histoire de l'art & Critique picturale)</p>
+            <div class="flex items-center gap-3">
+                <span>Progression globale : <strong id="footer-progress" class="text-stone-800">0%</strong></span>
+                <button onclick="resetProgress()" class="text-rose-600 hover:underline">Réinitialiser</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. DATA: LEXIQUE COMPLET (29 TERMES)
+        // ==========================================
+        const LEXICON = [
+            // Techniques, médiums et supports
+            { term: "Une aquarelle", cat: "Techniques & Supports", def: "Technique picturale utilisant des pigments finement broyés dilués à l’eau sur un support papier, se caractérisant par sa légèreté et ses effets de transparence. Désigne également l’œuvre ainsi réalisée." },
+            { term: "Une peinture à l’huile", cat: "Techniques & Supports", def: "Technique consistant à mélanger des pigments avec une huile siccative (lin, œillette). Elle offre un séchage lent propice aux retouches, une grande richesse de texture et une profondeur lumineuse durable." },
+            { term: "Une toile", cat: "Techniques & Supports", def: "Support textile (lin, coton ou chanvre) tendu sur un châssis en bois et enduit d’un apprêt (comme le gesso) avant d’être peint. Par métonymie, désigne le tableau lui-même." },
+            { term: "Un empâtement", cat: "Techniques & Supports", def: "Technique consistant à appliquer la peinture en couches épaisses, souvent au couteau ou à la brosse dure, créant un relief tactile et accrochant la lumière." },
+            
+            // Théorie et harmonie des couleurs
+            { term: "Un cercle chromatique", cat: "Théorie des couleurs", def: "Représentation circulaire et ordonnée des couleurs du spectre visible, permettant de visualiser les relations d’harmonie ou de contraste entre elles." },
+            { term: "Des couleurs primaires", cat: "Théorie des couleurs", def: "Couleurs fondamentales (cyan, magenta, jaune en synthèse soustractive ; rouge, jaune, bleu en peinture traditionnelle) qui ne peuvent être obtenues par le mélange d’autres teintes." },
+            { term: "Des couleurs secondaires", cat: "Théorie des couleurs", def: "Couleurs issues du mélange à parts égales de deux couleurs primaires (le vert, l’orange et le violet)." },
+            { term: "Des couleurs complémentaires", cat: "Théorie des couleurs", def: "Deux couleurs diamétralement opposées sur le cercle chromatique (par exemple le bleu et l’orange). Juxtaposées, elles s’intensifient mutuellement ; mélangées, elles se neutralisent." },
+            { term: "Des couleurs analogues", cat: "Théorie des couleurs", def: "Groupe de trois à cinq couleurs adjacentes sur le cercle chromatique (par exemple jaune, jaune-vert et vert), produisant une harmonie douce et cohérente." },
+            { term: "Une palette de couleurs", cat: "Théorie des couleurs", def: "Au sens propre, plaque percée d’un trou sur laquelle l’artiste dispose et mélange ses pigments ; au sens figuré, l’ensemble des teintes choisies pour composer une œuvre." },
+
+            // Nuances, valeurs et opacité
+            { term: "Une teinte", cat: "Nuances & Valeurs", def: "La couleur pure dans son essence chromatique (rouge, bleu, vert), indépendamment de sa clarté ou de sa saturation." },
+            { term: "Un ton", cat: "Nuances & Valeurs", def: "Degré d’intensité ou de luminosité d’une couleur, déterminé par l’ajout de blanc, de noir ou de gris (on parle de ton clair ou de ton rompu)." },
+            { term: "Un camaïeu", cat: "Nuances & Valeurs", def: "Peinture réalisée à partir des différentes nuances et valeurs d’une seule et même couleur, créant une atmosphère unifiée et subtile." },
+            { term: "Une peinture monochrome", cat: "Nuances & Valeurs", def: "Œuvre exécutée en une seule couleur uniforme (ou aux variations infimes), mettant l’accent sur la matière, la lumière et la surface plutôt que sur le contraste chromatique." },
+            { term: "Un dégradé", cat: "Nuances & Valeurs", def: "Transition progressive et fluide d’une couleur à une autre, ou d’un ton foncé vers un ton clair, sans rupture nette." },
+            { term: "Une couleur vive", cat: "Nuances & Valeurs", def: "Teinte fortement saturée, pure et éclatante, qui attire immédiatement le regard." },
+            { term: "Une couleur pâle", cat: "Nuances & Valeurs", def: "Teinte faiblement saturée, adoucie ou lavée, souvent obtenue par une forte dilution ou un ajout important de blanc." },
+            { term: "Une couleur claire", cat: "Nuances & Valeurs", def: "Couleur de valeur lumineuse élevée, proche du blanc." },
+            { term: "Une couleur foncée", cat: "Nuances & Valeurs", def: "Couleur de valeur lumineuse faible, tirant vers le noir ou l’ombre." },
+            { term: "Une couleur transparente", cat: "Nuances & Valeurs", def: "Pigment qui laisse passer la lumière et révèle les couches sous-jacentes (glacis, lavis)." },
+            { term: "Une couleur opaque", cat: "Nuances & Valeurs", def: "Pigment dense et couvrant qui masque totalement la surface ou les couches situées en dessous." },
+
+            // Composition, dessin et genres
+            { term: "Un croquis", cat: "Composition & Genres", def: "Dessin rapide et synthétique, exécuté sur le vif en quelques traits essentiels pour saisir un mouvement, une attitude ou une idée globale." },
+            { term: "Une esquisse", cat: "Composition & Genres", def: "Première ébauche plus structurée d’une œuvre future, permettant à l’artiste de tester la composition, les masses et l’équilibre des lumières avant l’exécution définitive." },
+            { term: "Un avant-plan", cat: "Composition & Genres", def: "Zone de la composition picturale qui semble la plus proche du spectateur, généralement traitée avec davantage de détails et de contrastes." },
+            { term: "Un arrière-plan", cat: "Composition & Genres", def: "Zone la plus éloignée de l’espace représenté (l’horizon, le ciel, le décor lointain), souvent rendue avec des contours plus flous et des tons plus froids." },
+            { term: "Un point de fuite", cat: "Composition & Genres", def: "Point imaginaire situé sur la ligne d’horizon où semblent converger toutes les lignes parallèles fuyant en profondeur dans une composition en perspective linéaire." },
+            { term: "Une nature morte", cat: "Composition & Genres", def: "Genre pictural représentant des objets inanimés et regroupés (fruits, fleurs, gibier, vaisselle, livres), souvent porteur d’une dimension symbolique." },
+            { term: "Un paysage", cat: "Composition & Genres", def: "Genre pictural ayant pour sujet principal la représentation d’un site naturel, rural ou urbain." },
+            { term: "L’impressionnisme", cat: "Composition & Genres", def: "Mouvement pictural majeur de la fin du XIXe siècle qui privilégie la peinture en plein air, la capture des effets fugitifs de la lumière et la fragmentation de la touche." }
+        ];
+
+        // ==========================================
+        // 2. DATA: EXERCICES PAR PAGE
+        // ==========================================
+        const PAGES = [
+            { id: 'lexique', label: '0. Lexique', short: 'Lexique', icon: '📖' },
+            { id: 'ex1', label: '1. Nuances fines', short: 'Ex. 1', icon: '🎯' },
+            { id: 'ex2', label: '2. Critique d’art', short: 'Ex. 2', icon: '🖌️' },
+            { id: 'ex3', label: '3. Précision C1', short: 'Ex. 3', icon: '💎' },
+            { id: 'ex4', label: '4. Collocations', short: 'Ex. 4', icon: '🔗' },
+            { id: 'bilan', label: 'Bilan & Diplôme', short: 'Bilan', icon: '🏆' }
+        ];
+
+        const EX1_QUESTIONS = [
+            {
+                id: 'q1a',
+                pair: 'Croquis / Esquisse',
+                sentenceBefore: 'Dans le train, il a sorti son carnet pour faire un ',
+                sentenceAfter: ' rapide du voyageur assis en face de lui.',
+                options: ['croquis', 'esquisse'],
+                answer: 'croquis',
+                explanation: 'Le croquis est exécuté sur le vif en quelques traits rapides pour saisir un mouvement ou une attitude.'
+            },
+            {
+                id: 'q1b',
+                pair: 'Croquis / Esquisse',
+                sentenceBefore: 'Avant d’entamer ce grand format, l’artiste a réalisé plusieurs ',
+                sentenceAfter: ' à l’huile pour fixer l’équilibre des masses.',
+                options: ['croquis', 'esquisses'],
+                answer: 'esquisses',
+                explanation: 'L’esquisse est une ébauche préparatoire structurée permettant de tester la composition et les lumières.'
+            },
+            {
+                id: 'q2a',
+                pair: 'Camaïeu / Peinture monochrome',
+                sentenceBefore: 'Ce tableau minimaliste d’Yves Klein est une ',
+                sentenceAfter: ' d’un bleu outremer parfaitement uniforme.',
+                options: ['peinture monochrome', 'camaïeu'],
+                answer: 'peinture monochrome',
+                explanation: 'Une peinture monochrome utilise une seule couleur uniforme sans jeu de dégradés.'
+            },
+            {
+                id: 'q2b',
+                pair: 'Camaïeu / Peinture monochrome',
+                sentenceBefore: 'L’artiste a travaillé en ',
+                sentenceAfter: ' de gris et d’ocres, jouant uniquement sur les valeurs d’une même famille.',
+                options: ['camaïeu', 'peinture monochrome'],
+                answer: 'camaïeu',
+                explanation: 'Le camaïeu explore les différentes nuances et valeurs (claires et foncées) d’une même couleur.'
+            },
+            {
+                id: 'q3a',
+                pair: 'Couleur claire / Couleur pâle',
+                sentenceBefore: 'Le jaune citron est naturellement une ',
+                sentenceAfter: ' très lumineuse, bien qu’elle reste extrêmement saturée.',
+                options: ['couleur claire', 'couleur pâle'],
+                answer: 'couleur claire',
+                explanation: '« Claire » renvoie à une valeur lumineuse élevée, même lorsque le pigment est pur et saturé.'
+            },
+            {
+                id: 'q3b',
+                pair: 'Couleur claire / Couleur pâle',
+                sentenceBefore: 'Après des années au soleil, les pigments délavés ne présentent plus qu’une teinte ',
+                sentenceAfter: '.',
+                options: ['pâle', 'claire'],
+                answer: 'pâle',
+                explanation: '« Pâle » désigne une couleur faiblement saturée, adoucie ou délavée.'
+            },
+            {
+                id: 'q4a',
+                pair: 'Teinte / Ton',
+                sentenceBefore: 'Le bleu de Prusse et le bleu cobalt sont deux ',
+                sentenceAfter: ' distinctes.',
+                options: ['teintes', 'tons'],
+                answer: 'teintes',
+                explanation: 'La teinte désigne la nature chromatique pure de la couleur.'
+            },
+            {
+                id: 'q4b',
+                pair: 'Teinte / Ton',
+                sentenceBefore: 'En ajoutant une pointe de blanc à ce rouge, tu vas éclaircir son ',
+                sentenceAfter: ' sans changer sa nature.',
+                options: ['ton', 'teinte'],
+                answer: 'ton',
+                explanation: 'Le ton correspond au degré de luminosité ou d’intensité obtenu en ajoutant du blanc, du noir ou du gris.'
+            }
+        ];
+
+        const EX2_DATA = {
+            wordBank: [
+                "avant-plan", "arrière-plan", "point de fuite", "empâtement",
+                "couleurs complémentaires", "l’impressionnisme", "toile",
+                "aquarelle", "peinture à l’huile", "dégradé", "nature morte", "paysage"
+            ],
+            segments: [
+                { text: "« Bien que Monet ait commencé sa carrière par des études rapides à l’", blank: "aquarelle" },
+                { text: " sur les plages normandes, c’est la ", blank: "peinture à l’huile" },
+                { text: " qui lui a permis de révolutionner la touche picturale. Dans ce célèbre ", blank: "paysage" },
+                { text: " représentant un port au lever du soleil, la construction spatiale repose sur une perspective classique dont le ", blank: "point de fuite" },
+                { text: " se perd dans la brume matinale de l’", blank: "arrière-plan" },
+                { text: ". À l’", blank: "avant-plan" },
+                { text: ", une barque sombre se détache nettement grâce à la juxtaposition de ", blank: "couleurs complémentaires" },
+                { text: " — l’orange incandescent du disque solaire vibrant contre le bleu froid de l’eau. Le ciel offre un subtil ", blank: "dégradé" },
+                { text: " allant du rose saumon au gris perle, tandis que les reflets sur les vagues sont travaillés en ", blank: "empâtement" },
+                { text: " épais, laissant voir le relief de la brosse sur la ", blank: "toile" },
+                { text: ". Cette approche, emblématique de ", blank: "l’impressionnisme" },
+                { text: ", tranche radicalement avec la rigueur académique d’une ", blank: "nature morte" },
+                { text: " traditionnelle composée en atelier. »", blank: null }
+            ]
+        };
+
+        const EX3_QUESTIONS = [
+            {
+                id: 'c1_1',
+                prompt: 'Pour obtenir du vert et du violet, le peintre doit mélanger <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">les trois couleurs de base qu’on ne peut pas créer par mélange</span>.',
+                options: [
+                    'les couleurs primaires',
+                    'les couleurs secondaires',
+                    'les couleurs analogues',
+                    'les couleurs complémentaires'
+                ],
+                answer: 'les couleurs primaires',
+                tip: 'Les couleurs primaires sont les couleurs fondamentales à l’origine de tous les autres mélanges.'
+            },
+            {
+                id: 'c1_2',
+                prompt: 'Cet artiste privilégie <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">un ensemble restreint de couleurs choisies</span> dominé par les terres brûlées.',
+                options: [
+                    'une palette de couleurs',
+                    'un cercle chromatique',
+                    'un empâtement',
+                    'une esquisse'
+                ],
+                answer: 'une palette de couleurs',
+                tip: 'Au sens figuré, la palette désigne la gamme chromatique propre à un peintre ou à une œuvre.'
+            },
+            {
+                id: 'c1_3',
+                prompt: 'La gouache est <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">une couleur qui couvre entièrement le papier</span>, contrairement au glacis qui utilise des <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">couches laissant passer la lumière</span>.',
+                options: [
+                    'une couleur opaque / couleurs transparentes',
+                    'une couleur foncée / couleurs pâles',
+                    'une peinture monochrome / couleurs vives',
+                    'une couleur claire / couleurs secondaires'
+                ],
+                answer: 'une couleur opaque / couleurs transparentes',
+                tip: 'L’opacité masque le support, tandis que la transparence laisse filtrer la lumière à travers les couches.'
+            },
+            {
+                id: 'c1_4',
+                prompt: 'L’association du jaune, du jaune-orangé et de l’orange repose sur l’utilisation de <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">couleurs voisines les unes des autres sur l’outil circulaire classant les couleurs</span>.',
+                options: [
+                    'couleurs analogues sur le cercle chromatique',
+                    'couleurs complémentaires sur le dégradé',
+                    'couleurs secondaires sur la toile',
+                    'couleurs primaires en camaïeu'
+                ],
+                answer: 'couleurs analogues sur le cercle chromatique',
+                tip: 'Les couleurs analogues se côtoient directement sur le cercle chromatique et créent une harmonie douce.'
+            },
+            {
+                id: 'c1_5',
+                prompt: 'Ce tableau associe des <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">couleurs très intenses et éclatantes</span> à des ombres traitées dans des <span class="underline decoration-amber-500 decoration-2 font-medium text-stone-900">couleurs très sombres</span>.',
+                options: [
+                    'couleurs vives / couleurs foncées',
+                    'couleurs pâles / couleurs opaques',
+                    'couleurs claires / couleurs analogues',
+                    'teintes / tons'
+                ],
+                answer: 'couleurs vives / couleurs foncées',
+                tip: 'Une couleur vive possède une forte saturation ; une couleur foncée a une valeur lumineuse très basse.'
+            }
+        ];
+
+        const EX4_PAIRS = [
+            { id: 'p1', left: '1. Le cercle chromatique', rightId: 'c', rightText: 'Permet d’identifier visuellement les contrastes et harmonies.' },
+            { id: 'p2', left: '2. Les couleurs secondaires', rightId: 'b', rightText: 'S’obtiennent en combinant deux teintes fondamentales.' },
+            { id: 'p3', left: '3. Une couleur transparente', rightId: 'd', rightText: 'Autorise la superposition de glacis lumineux.' },
+            { id: 'p4', left: '4. L’avant-plan', rightId: 'a', rightText: 'Mettre en valeur les objets au premier niveau de lecture.' },
+            { id: 'p5', left: '5. Une couleur opaque', rightId: 'e', rightText: 'Permet de corriger une erreur en recouvrant totalement le dessin.' }
+        ];
+
+        // ==========================================
+        // 3. STATE MANAGEMENT & GAMIFICATION
+        // ==========================================
+        let state = {
+            currentPage: 'lexique',
+            xp: 0,
+            streak: 0,
+            maxStreak: 0,
+            lexiconFilter: 'Toutes',
+            lexiconSearch: '',
+            // Exercise 1 state
+            ex1Answers: {},
+            ex1Checked: false,
+            // Exercise 2 state
+            ex2Answers: Array(12).fill(''),
+            ex2ActiveBlank: 0,
+            ex2Checked: false,
+            // Exercise 3 state
+            ex3Answers: {},
+            ex3Checked: false,
+            // Exercise 4 state
+            ex4SelectedLeft: null,
+            ex4Matches: {}, // leftId -> rightId
+            ex4Checked: false,
+            // Completed pages
+            completed: {
+                ex1: false,
+                ex2: false,
+                ex3: false,
+                ex4: false
+            }
+        };
+
+        const PRAISE_MESSAGES = [
+            { title: "Coup de pinceau magistral !", msg: "Votre précision lexicale digne d'un conservateur de musée fait grimper votre score." },
+            { title: "Belle maîtrise chromatique !", msg: "Vous maniez les nuances de la langue française avec autant d'aisance qu'un coloriste." },
+            { title: "Bravo, l'artiste !", msg: "Votre série de réussites s'allonge. Continuez sur cette belle lancée !" },
+            { title: "Analyse d'expert C1 !", msg: "Aucune nuance technique ne vous échappe. Le jury de l'Académie est impressionné." }
+        ];
+
+        const ENCOURAGE_RETRY = [
+            { title: "Belle tentative !", msg: "En peinture comme en langue, l'esquisse précède le chef-d'œuvre. Consultez les indices et affinez votre trait !" },
+            { title: "Presque au point !", msg: "Quelques retouches suffisent. N'hésitez pas à ouvrir l'Aide-mémoire en haut à droite." }
+        ];
+
+        // ==========================================
+        // 4. INITIALIZATION & NAVIGATION
+        // ==========================================
+        window.onload = function () {
+            renderDrawerLexicon();
+            updateHeaderStats();
+            renderNavStepper();
+            renderCurrentPage();
+        };
+
+        function navigateTo(pageId) {
+            state.currentPage = pageId;
+            hideEncouragement();
+            renderNavStepper();
+            renderCurrentPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderNavStepper() {
+            const container = document.getElementById('nav-stepper');
+            container.innerHTML = PAGES.map(page => {
+                const isActive = state.currentPage === page.id;
+                const isDone = state.completed[page.id];
+                let baseClass = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer ";
+                
+                if (isActive) {
+                    baseClass += "bg-amber-600 text-white shadow-sm";
+                } else if (isDone) {
+                    baseClass += "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100";
+                } else {
+                    baseClass += "bg-white text-stone-600 border border-stone-200 hover:bg-stone-50";
+                }
+
+                return `
+                    <button onclick="navigateTo('${page.id}')" class="${baseClass}">
+                        <span>${isDone && !isActive ? '✅' : page.icon}</span>
+                        <span class="hidden sm:inline">${page.label}</span>
+                        <span class="sm:hidden">${page.short}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('xp-count').textContent = `${state.xp} XP`;
+            document.getElementById('streak-count').textContent = state.streak;
+
+            // Determine Rank based on XP
+            let rank = "Apprenti Rapin";
+            if (state.xp >= 350) rank = "Maître Académicien 👑";
+            else if (state.xp >= 220) rank = "Critique d'Art Émérite";
+            else if (state.xp >= 100) rank = "Coloriste Confirmé";
+            else if (state.xp > 0) rank = "Peintre d'Atelier";
+
+            document.getElementById('user-rank').textContent = rank;
+
+            // Global completion %
+            const doneCount = Object.values(state.completed).filter(Boolean).length;
+            const pct = Math.round((doneCount / 4) * 100);
+            document.getElementById('footer-progress').textContent = `${pct}%`;
+        }
+
+        function addXP(points) {
+            state.xp += points;
+            const xpEl = document.getElementById('xp-count');
+            xpEl.parentElement.classList.remove('pulse-badge');
+            void xpEl.parentElement.offsetWidth;
+            xpEl.parentElement.classList.add('pulse-badge');
+            updateHeaderStats();
+        }
+
+        function showEncouragement(type, customTitle = null, customMsg = null) {
+            const banner = document.getElementById('encouragement-banner');
+            const card = document.getElementById('encouragement-card');
+            const icon = document.getElementById('encouragement-icon');
+            const title = document.getElementById('encouragement-title');
+            const msg = document.getElementById('encouragement-msg');
+
+            banner.classList.remove('hidden');
+            banner.classList.add('fade-in');
+
+            if (type === 'success') {
+                const rand = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+                card.className = "p-4 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-emerald-950 flex items-center justify-between gap-4 shadow-sm";
+                icon.textContent = "🌟";
+                title.textContent = customTitle || rand.title;
+                msg.textContent = customMsg || rand.msg;
+            } else {
+                const rand = ENCOURAGE_RETRY[Math.floor(Math.random() * ENCOURAGE_RETRY.length)];
+                card.className = "p-4 rounded-2xl border border-amber-200 bg-amber-50/90 text-amber-950 flex items-center justify-between gap-4 shadow-sm";
+                icon.textContent = "💡";
+                title.textContent = customTitle || rand.title;
+                msg.textContent = customMsg || rand.msg;
+            }
+        }
+
+        function hideEncouragement() {
+            document.getElementById('encouragement-banner').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. PAGE RENDERERS
+        // ==========================================
+        function renderCurrentPage() {
+            const view = document.getElementById('app-view');
+            view.innerHTML = '';
+            view.classList.remove('fade-in');
+            void view.offsetWidth;
+            view.classList.add('fade-in');
+
+            switch (state.currentPage) {
+                case 'lexique':
+                    renderLexiquePage(view);
+                    break;
+                case 'ex1':
+                    renderEx1Page(view);
+                    break;
+                case 'ex2':
+                    renderEx2Page(view);
+                    break;
+                case 'ex3':
+                    renderEx3Page(view);
+                    break;
+                case 'ex4':
+                    renderEx4Page(view);
+                    break;
+                case 'bilan':
+                    renderBilanPage(view);
+                    break;
+            }
+        }
+
+        // --- PAGE 0: LEXIQUE ---
+        function renderLexiquePage(container) {
+            const categories = ['Toutes', 'Techniques & Supports', 'Théorie des couleurs', 'Nuances & Valeurs', 'Composition & Genres'];
+            
+            const filtered = LEXICON.filter(item => {
+                const matchCat = state.lexiconFilter === 'Toutes' || item.cat === state.lexiconFilter;
+                const matchSearch = item.term.toLowerCase().includes(state.lexiconSearch.toLowerCase()) ||
+                                    item.def.toLowerCase().includes(state.lexiconSearch.toLowerCase());
+                return matchCat && matchSearch;
+            });
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Étape préparatoire</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Lexique spécialisé de la peinture</h2>
+                            <p class="text-stone-600 text-sm sm:text-base mt-2 max-w-2xl">
+                                Explorez les <strong>29 notions essentielles</strong> de la critique d'art et de l'atelier. Une fois prêt(e), lancez-vous dans les 4 défis progressifs pour gagner des points d'expérience !
+                            </p>
+                        </div>
+                        <button onclick="navigateTo('ex1')" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span>Commencer les exercices</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    <!-- Filters & Search -->
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-between">
+                        <div class="flex flex-wrap gap-1.5">
+                            ${categories.map(cat => `
+                                <button onclick="setLexiconFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-medium transition ${state.lexiconFilter === cat ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">
+                                    ${cat}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="relative sm:w-64">
+                            <input type="text" value="${state.lexiconSearch}" oninput="setLexiconSearch(this.value)" placeholder="Filtrer un mot..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <span class="absolute left-3 top-2 text-stone-400 text-xs">🔍</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${filtered.map(item => `
+                        <div class="bg-white rounded-2xl p-5 border border-stone-200/90 hover:border-amber-300 shadow-xs hover:shadow-md transition group">
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <h3 class="font-bold text-lg text-stone-900 group-hover:text-amber-700 transition">${item.term}</h3>
+                                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 shrink-0">${item.cat}</span>
+                            </div>
+                            <p class="text-sm text-stone-600 leading-relaxed">${item.def}</p>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="navigateTo('ex1')" class="bg-stone-900 hover:bg-stone-800 text-white font-semibold px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2">
+                        <span>Passer à l'Exercice 1 : Nuances fines</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function setLexiconFilter(cat) {
+            state.lexiconFilter = cat;
+            renderCurrentPage();
+        }
+
+        function setLexiconSearch(val) {
+            state.lexiconSearch = val;
+            renderCurrentPage();
+        }
+
+        // --- PAGE 1: EXERCICE 1 (DISCRIMINATION SEMANTIQUE) ---
+        function renderEx1Page(container) {
+            const allAnswered = EX1_QUESTIONS.every(q => state.ex1Answers[q.id]);
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-5 mb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Exercice 1 sur 4 • +80 XP max</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Discrimination sémantique</h2>
+                            <p class="text-stone-600 text-sm mt-1">Distinguez les paronymes et quasi-synonymes techniques du vocabulaire pictural.</p>
+                        </div>
+                        <span class="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold">Niveau B2</span>
+                    </div>
+
+                    <div class="space-y-6">
+                        ${EX1_QUESTIONS.map((q, idx) => {
+                            const userVal = state.ex1Answers[q.id];
+                            const isCorrect = userVal === q.answer;
+                            let cardStyle = "p-4 sm:p-5 rounded-2xl border transition ";
+                            if (state.ex1Checked) {
+                                cardStyle += isCorrect ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200";
+                            } else {
+                                cardStyle += "bg-stone-50/70 border-stone-200/80";
+                            }
+
+                            return `
+                                <div class="${cardStyle}">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-semibold text-stone-400 uppercase tracking-wider">Item ${idx + 1} • ${q.pair}</span>
+                                        ${state.ex1Checked ? (isCorrect ? '<span class="text-xs font-bold text-emerald-700">✓ +10 XP</span>' : '<span class="text-xs font-bold text-rose-700">✗ À revoir</span>') : ''}
+                                    </div>
+                                    <p class="text-stone-800 text-base leading-relaxed">
+                                        ${q.sentenceBefore}
+                                        <span class="inline-flex flex-wrap gap-1.5 mx-1 align-middle">
+                                            ${q.options.map(opt => {
+                                                const selected = userVal === opt;
+                                                let btnCls = "px-3 py-1 rounded-xl text-sm font-semibold border transition cursor-pointer ";
+                                                if (state.ex1Checked) {
+                                                    if (opt === q.answer) {
+                                                        btnCls += "bg-emerald-600 text-white border-emerald-600";
+                                                    } else if (selected && opt !== q.answer) {
+                                                        btnCls += "bg-rose-600 text-white border-rose-600 line-through";
+                                                    } else {
+                                                        btnCls += "bg-white text-stone-400 border-stone-200";
+                                                    }
+                                                } else {
+                                                    btnCls += selected 
+                                                        ? "bg-amber-600 text-white border-amber-600 shadow-xs" 
+                                                        : "bg-white text-stone-700 border-stone-300 hover:border-amber-500";
+                                                }
+                                                return `<button type="button" ${state.ex1Checked ? 'disabled' : ''} onclick="selectEx1('${q.id}', '${opt}')" class="${btnCls}">${opt}</button>`;
+                                            }).join('')}
+                                        </span>
+                                        ${q.sentenceAfter}
+                                    </p>
+                                    ${state.ex1Checked ? `
+                                        <p class="mt-3 text-xs ${isCorrect ? 'text-emerald-800' : 'text-rose-800'} bg-white/80 p-2.5 rounded-xl border border-stone-200/60">
+                                            <strong>Note pédagogique :</strong> ${q.explanation}
+                                        </p>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                        <button onclick="navigateTo('lexique')" class="text-stone-500 hover:text-stone-800 text-sm font-medium px-4 py-2 rounded-xl hover:bg-stone-100 transition">
+                            ← Revoir le lexique
+                        </button>
+                        <div class="flex items-center gap-3">
+                            ${state.ex1Checked ? `
+                                <button onclick="resetEx1()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-sm font-semibold transition">
+                                    Recommencer
+                                </button>
+                                <button onclick="navigateTo('ex2')" class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition">
+                                    Exercice suivant →
+                                </button>
+                            ` : `
+                                <button onclick="checkEx1()" ${!allAnswered ? 'disabled' : ''} class="px-6 py-3 rounded-xl font-semibold text-sm transition shadow-md ${allAnswered ? 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed'}">
+                                    Valider mes réponses (${Object.keys(state.ex1Answers).length}/${EX1_QUESTIONS.length})
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectEx1(qId, val) {
+            state.ex1Answers[qId] = val;
+            renderCurrentPage();
+        }
+
+        function checkEx1() {
+            state.ex1Checked = true;
+            let score = 0;
+            EX1_QUESTIONS.forEach(q => {
+                if (state.ex1Answers[q.id] === q.answer) {
+                    score++;
+                    state.streak++;
+                } else {
+                    state.streak = 0;
+                }
+            });
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+            if (!state.completed.ex1 && score > 0) {
+                addXP(score * 10);
+            }
+            if (score >= 6) {
+                state.completed.ex1 = true;
+                showEncouragement('success', `Excellent travail (${score}/${EX1_QUESTIONS.length}) !`, 'Vous maîtrisez parfaitement ces distinctions subtiles. Passez à l’exercice suivant !');
+            } else {
+                showEncouragement('retry', `Score : ${score}/${EX1_QUESTIONS.length}`, 'Lisez attentivement les notes pédagogiques ci-dessous pour ancrer chaque nuance.');
+            }
+            renderNavStepper();
+            updateHeaderStats();
+            renderCurrentPage();
+        }
+
+        function resetEx1() {
+            state.ex1Answers = {};
+            state.ex1Checked = false;
+            hideEncouragement();
+            renderCurrentPage();
+        }
+
+        // --- PAGE 2: EXERCICE 2 (TEXTE A TROUS INTERACTIF) ---
+        function renderEx2Page(container) {
+            const usedWords = new Set(state.ex2Answers.filter(Boolean));
+            const filledCount = state.ex2Answers.filter(Boolean).length;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-5 mb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Exercice 2 sur 4 • +120 XP max</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Analyse critique en contexte</h2>
+                            <p class="text-stone-600 text-sm mt-1">Cliquez sur un espace vide dans le texte, puis sélectionnez le terme approprié dans la palette ci-dessous.</p>
+                        </div>
+                        <span class="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold">Niveau B2+</span>
+                    </div>
+
+                    <!-- Interactive Word Bank (Palette) -->
+                    <div class="bg-stone-100/90 p-4 rounded-2xl border border-stone-200 mb-6">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">🎨 Palette de mots disponibles</span>
+                            <span class="text-xs text-stone-500">${filledCount} / 12 placés</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${EX2_DATA.wordBank.map(word => {
+                                const isUsed = usedWords.has(word);
+                                return `
+                                    <button type="button" ${state.ex2Checked || isUsed ? 'disabled' : ''} onclick="placeEx2Word('${word.replace(/'/g, "\\'")}')" 
+                                        class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition ${isUsed ? 'bg-stone-200/70 text-stone-400 border-stone-200 line-through cursor-default' : 'bg-white text-stone-800 border-stone-300 hover:border-amber-500 hover:bg-amber-50 shadow-2xs cursor-pointer'}">
+                                        ${word}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Cloze Text -->
+                    <div class="bg-amber-50/30 p-5 sm:p-7 rounded-2xl border border-stone-200/90 text-stone-800 text-base sm:text-lg leading-loose font-normal">
+                        ${EX2_DATA.segments.map((seg, idx) => {
+                            if (!seg.blank) return `<span>${seg.text}</span>`;
+                            
+                            const currentVal = state.ex2Answers[idx];
+                            const isActive = state.ex2ActiveBlank === idx && !state.ex2Checked;
+                            const isCorrect = currentVal === seg.blank;
+
+                            let slotClass = "inline-flex items-center justify-center min-w-[130px] px-2.5 py-0.5 mx-1 rounded-lg border-b-2 text-sm sm:text-base font-semibold transition cursor-pointer align-baseline ";
+                            if (state.ex2Checked) {
+                                if (isCorrect) {
+                                    slotClass += "bg-emerald-100 text-emerald-900 border-emerald-600";
+                                } else {
+                                    slotClass += "bg-rose-100 text-rose-900 border-rose-600";
+                                }
+                            } else if (isActive) {
+                                slotClass += "bg-amber-100 text-amber-900 border-amber-600 ring-2 ring-amber-400/50";
+                            } else if (currentVal) {
+                                slotClass += "bg-white text-stone-900 border-stone-400 shadow-2xs hover:border-amber-500";
+                            } else {
+                                slotClass += "bg-white/80 text-stone-400 border-dashed border-stone-400 hover:bg-amber-50";
+                            }
+
+                            return `
+                                <span>${seg.text}</span>
+                                <button type="button" onclick="handleEx2SlotClick(${idx})" class="${slotClass}">
+                                    ${currentVal ? currentVal : `[ ${idx + 1} ]`}
+                                    ${state.ex2Checked && !isCorrect ? `<span class="ml-1.5 text-xs text-emerald-700 font-bold">(${seg.blank})</span>` : ''}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                        <button onclick="navigateTo('ex1')" class="text-stone-500 hover:text-stone-800 text-sm font-medium px-4 py-2 rounded-xl hover:bg-stone-100 transition">
+                            ← Exercice précédent
+                        </button>
+                        <div class="flex items-center gap-3">
+                            ${state.ex2Checked ? `
+                                <button onclick="resetEx2()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-sm font-semibold transition">
+                                    Recommencer
+                                </button>
+                                <button onclick="navigateTo('ex3')" class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition">
+                                    Exercice suivant →
+                                </button>
+                            ` : `
+                                <button onclick="checkEx2()" ${filledCount < 12 ? 'disabled' : ''} class="px-6 py-3 rounded-xl font-semibold text-sm transition shadow-md ${filledCount === 12 ? 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed'}">
+                                    Vérifier l'analyse (${filledCount}/12)
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleEx2SlotClick(idx) {
+            if (state.ex2Checked) return;
+            if (state.ex2Answers[idx]) {
+                // Clear slot if already filled so user can replace it easily
+                state.ex2Answers[idx] = '';
+            }
+            state.ex2ActiveBlank = idx;
+            renderCurrentPage();
+        }
+
+        function placeEx2Word(word) {
+            if (state.ex2Checked) return;
+            state.ex2Answers[state.ex2ActiveBlank] = word;
+            // Automatically advance to next empty slot
+            const nextEmpty = state.ex2Answers.findIndex((val, i) => i < 12 && !val);
+            if (nextEmpty !== -1) {
+                state.ex2ActiveBlank = nextEmpty;
+            }
+            renderCurrentPage();
+        }
+
+        function checkEx2() {
+            state.ex2Checked = true;
+            let score = 0;
+            for (let i = 0; i < 12; i++) {
+                if (state.ex2Answers[i] === EX2_DATA.segments[i].blank) {
+                    score++;
+                    state.streak++;
+                } else {
+                    state.streak = 0;
+                }
+            }
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+            if (!state.completed.ex2 && score > 0) {
+                addXP(score * 10);
+            }
+            if (score >= 9) {
+                state.completed.ex2 = true;
+                showEncouragement('success', `Superbe lecture critique (${score}/12) !`, 'Votre analyse de Monet est d’une grande fluidité lexicale.');
+            } else {
+                showEncouragement('retry', `Résultat : ${score}/12`, 'Observez les corrections affichées entre parenthèses pour repérer les indices syntaxiques.');
+            }
+            renderNavStepper();
+            updateHeaderStats();
+            renderCurrentPage();
+        }
+
+        function resetEx2() {
+            state.ex2Answers = Array(12).fill('');
+            state.ex2ActiveBlank = 0;
+            state.ex2Checked = false;
+            hideEncouragement();
+            renderCurrentPage();
+        }
+
+        // --- PAGE 3: EXERCICE 3 (PRECISION C1) ---
+        function renderEx3Page(container) {
+            const allAnswered = EX3_QUESTIONS.every(q => state.ex3Answers[q.id]);
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-5 mb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Exercice 3 sur 4 • +100 XP max</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Reformulation & Précision terminologique</h2>
+                            <p class="text-stone-600 text-sm mt-1">Remplacez chaque périphrase soulignée par l'expression spécialisée exacte.</p>
+                        </div>
+                        <span class="px-3 py-1 bg-rose-50 text-rose-800 border border-rose-200 rounded-xl text-xs font-semibold">Niveau C1</span>
+                    </div>
+
+                    <div class="space-y-6">
+                        ${EX3_QUESTIONS.map((q, idx) => {
+                            const selected = state.ex3Answers[q.id];
+                            const isCorrect = selected === q.answer;
+
+                            return `
+                                <div class="p-5 rounded-2xl border ${state.ex3Checked ? (isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200') : 'bg-stone-50/70 border-stone-200'}">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-stone-400 uppercase">Phrase ${idx + 1}</span>
+                                        ${state.ex3Checked ? (isCorrect ? '<span class="text-xs font-bold text-emerald-700">✓ +20 XP</span>' : '<span class="text-xs font-bold text-rose-700">✗ Incorrect</span>') : ''}
+                                    </div>
+                                    <p class="text-stone-800 text-base leading-relaxed mb-4">${q.prompt}</p>
+                                    
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        ${q.options.map(opt => {
+                                            const isChosen = selected === opt;
+                                            let optClass = "text-left px-4 py-2.5 rounded-xl text-sm font-medium border transition cursor-pointer ";
+                                            if (state.ex3Checked) {
+                                                if (opt === q.answer) {
+                                                    optClass += "bg-emerald-600 text-white border-emerald-600 font-semibold";
+                                                } else if (isChosen) {
+                                                    optClass += "bg-rose-600 text-white border-rose-600";
+                                                } else {
+                                                    optClass += "bg-white text-stone-400 border-stone-200";
+                                                }
+                                            } else {
+                                                optClass += isChosen 
+                                                    ? "bg-amber-600 text-white border-amber-600 shadow-xs" 
+                                                    : "bg-white text-stone-700 border-stone-200 hover:border-amber-400 hover:bg-amber-50/40";
+                                            }
+                                            return `<button type="button" ${state.ex3Checked ? 'disabled' : ''} onclick="selectEx3('${q.id}', '${opt.replace(/'/g, "\\'")}')" class="${optClass}">${opt}</button>`;
+                                        }).join('')}
+                                    </div>
+
+                                    ${state.ex3Checked ? `
+                                        <p class="mt-3 text-xs text-stone-700 bg-white p-2.5 rounded-xl border border-stone-200/80">
+                                            💡 <strong>Rappel :</strong> ${q.tip}
+                                        </p>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                        <button onclick="navigateTo('ex2')" class="text-stone-500 hover:text-stone-800 text-sm font-medium px-4 py-2 rounded-xl hover:bg-stone-100 transition">
+                            ← Exercice précédent
+                        </button>
+                        <div class="flex items-center gap-3">
+                            ${state.ex3Checked ? `
+                                <button onclick="resetEx3()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-sm font-semibold transition">
+                                    Recommencer
+                                </button>
+                                <button onclick="navigateTo('ex4')" class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition">
+                                    Dernier exercice →
+                                </button>
+                            ` : `
+                                <button onclick="checkEx3()" ${!allAnswered ? 'disabled' : ''} class="px-6 py-3 rounded-xl font-semibold text-sm transition shadow-md ${allAnswered ? 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed'}">
+                                    Valider mes reformulations (${Object.keys(state.ex3Answers).length}/${EX3_QUESTIONS.length})
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectEx3(qId, opt) {
+            state.ex3Answers[qId] = opt;
+            renderCurrentPage();
+        }
+
+        function checkEx3() {
+            state.ex3Checked = true;
+            let score = 0;
+            EX3_QUESTIONS.forEach(q => {
+                if (state.ex3Answers[q.id] === q.answer) {
+                    score++;
+                    state.streak++;
+                } else {
+                    state.streak = 0;
+                }
+            });
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+            if (!state.completed.ex3 && score > 0) {
+                addXP(score * 20);
+            }
+            if (score >= 4) {
+                state.completed.ex3 = true;
+                showEncouragement('success', `Précision chirurgicale (${score}/${EX3_QUESTIONS.length}) !`, 'Vous évitez les périphrases lourdes avec l’élégance attendue au niveau C1.');
+            } else {
+                showEncouragement('retry', `Score : ${score}/${EX3_QUESTIONS.length}`, 'Relisez les rappels théoriques pour bien fixer chaque tournure technique.');
+            }
+            renderNavStepper();
+            updateHeaderStats();
+            renderCurrentPage();
+        }
+
+        function resetEx3() {
+            state.ex3Answers = {};
+            state.ex3Checked = false;
+            hideEncouragement();
+            renderCurrentPage();
+        }
+
+        // --- PAGE 4: EXERCICE 4 (ASSOCIATIONS LOGIQUES) ---
+        function renderEx4Page(container) {
+            const matchedCount = Object.keys(state.ex4Matches).length;
+            const usedRights = new Set(Object.values(state.ex4Matches));
+
+            // Fixed display order for right column (shuffled logically as in worksheet)
+            const rightOptions = [
+                { id: 'a', text: 'Mettre en valeur les objets au premier niveau de lecture.' },
+                { id: 'b', text: 'S’obtiennent en combinant deux teintes fondamentales.' },
+                { id: 'c', text: 'Permet d’identifier visuellement les contrastes et harmonies.' },
+                { id: 'd', text: 'Autorise la superposition de glacis lumineux.' },
+                { id: 'e', text: 'Permet de corriger une erreur en recouvrant totalement le dessin.' }
+            ];
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-5 mb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Exercice 4 sur 4 • +100 XP max</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">Associations logiques & collocations</h2>
+                            <p class="text-stone-600 text-sm mt-1">Sélectionnez un concept à gauche, puis cliquez sur sa fonction ou conséquence technique à droite.</p>
+                        </div>
+                        <span class="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold">Synthèse</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                        <!-- Left Column -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">1. Notions picturales</h3>
+                            ${EX4_PAIRS.map(pair => {
+                                const isSelected = state.ex4SelectedLeft === pair.id;
+                                const matchedRight = state.ex4Matches[pair.id];
+                                const isCorrect = matchedRight === pair.rightId;
+
+                                let cls = "w-full text-left p-4 rounded-2xl border transition flex items-center justify-between gap-2 cursor-pointer ";
+                                if (state.ex4Checked) {
+                                    cls += isCorrect ? "bg-emerald-50 border-emerald-400 text-emerald-950" : "bg-rose-50 border-rose-400 text-rose-950";
+                                } else if (isSelected) {
+                                    cls += "bg-amber-600 text-white border-amber-600 shadow-md";
+                                } else if (matchedRight) {
+                                    cls += "bg-stone-100 border-stone-300 text-stone-900";
+                                } else {
+                                    cls += "bg-white border-stone-200 hover:border-amber-400 text-stone-800";
+                                }
+
+                                return `
+                                    <button type="button" onclick="selectEx4Left('${pair.id}')" class="${cls}">
+                                        <span class="font-semibold text-sm sm:text-base">${pair.left}</span>
+                                        ${matchedRight ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${isSelected ? 'bg-white text-amber-700' : 'bg-amber-100 text-amber-900'}">→ ${matchedRight.toUpperCase()}</span>` : '<span class="text-xs opacity-60">Choisir</span>'}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">2. Fonctions & Conséquences</h3>
+                            ${rightOptions.map(opt => {
+                                const isUsed = usedRights.has(opt.id);
+                                const canClick = state.ex4SelectedLeft && !state.ex4Checked;
+
+                                let cls = "w-full text-left p-4 rounded-2xl border transition flex items-start gap-3 ";
+                                if (state.ex4Checked) {
+                                    cls += "bg-stone-50 border-stone-200 text-stone-700";
+                                } else if (canClick) {
+                                    cls += isUsed 
+                                        ? "bg-stone-100 border-stone-300 text-stone-500 hover:border-amber-500 cursor-pointer"
+                                        : "bg-amber-50/40 border-amber-300 text-stone-900 hover:bg-amber-100/70 cursor-pointer";
+                                } else {
+                                    cls += isUsed ? "bg-stone-100 border-stone-200 text-stone-400" : "bg-white border-stone-200 text-stone-700";
+                                }
+
+                                return `
+                                    <button type="button" ${!canClick ? 'disabled' : ''} onclick="selectEx4Right('${opt.id}')" class="${cls}">
+                                        <span class="w-6 h-6 rounded-lg bg-stone-200 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 uppercase">${opt.id}</span>
+                                        <span class="text-sm leading-snug">${opt.text}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    ${state.ex4Checked ? `
+                        <div class="mt-6 p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs sm:text-sm text-stone-700">
+                            <p class="font-bold text-stone-900 mb-1">Clé de correction :</p>
+                            <p>1-C (Cercle chromatique) • 2-B (Couleurs secondaires) • 3-D (Couleur transparente) • 4-A (Avant-plan) • 5-E (Couleur opaque)</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Action Bar -->
+                    <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                        <button onclick="navigateTo('ex3')" class="text-stone-500 hover:text-stone-800 text-sm font-medium px-4 py-2 rounded-xl hover:bg-stone-100 transition">
+                            ← Exercice précédent
+                        </button>
+                        <div class="flex items-center gap-3">
+                            ${state.ex4Checked ? `
+                                <button onclick="resetEx4()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-sm font-semibold transition">
+                                    Recommencer
+                                </button>
+                                <button onclick="navigateTo('bilan')" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-md transition">
+                                    Voir mon bilan final 🏆
+                                </button>
+                            ` : `
+                                <button onclick="checkEx4()" ${matchedCount < 5 ? 'disabled' : ''} class="px-6 py-3 rounded-xl font-semibold text-sm transition shadow-md ${matchedCount === 5 ? 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer' : 'bg-stone-200 text-stone-400 cursor-not-allowed'}">
+                                    Valider les associations (${matchedCount}/5)
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectEx4Left(leftId) {
+            if (state.ex4Checked) return;
+            state.ex4SelectedLeft = (state.ex4SelectedLeft === leftId) ? null : leftId;
+            renderCurrentPage();
+        }
+
+        function selectEx4Right(rightId) {
+            if (!state.ex4SelectedLeft || state.ex4Checked) return;
+            // Remove previous link to this rightId if any
+            for (const key in state.ex4Matches) {
+                if (state.ex4Matches[key] === rightId) {
+                    delete state.ex4Matches[key];
+                }
+            }
+            state.ex4Matches[state.ex4SelectedLeft] = rightId;
+            // Move selection to next unmatched left item
+            const nextLeft = EX4_PAIRS.find(p => !state.ex4Matches[p.id]);
+            state.ex4SelectedLeft = nextLeft ? nextLeft.id : null;
+            renderCurrentPage();
+        }
+
+        function checkEx4() {
+            state.ex4Checked = true;
+            let score = 0;
+            EX4_PAIRS.forEach(p => {
+                if (state.ex4Matches[p.id] === p.rightId) {
+                    score++;
+                    state.streak++;
+                } else {
+                    state.streak = 0;
+                }
+            });
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+            if (!state.completed.ex4 && score > 0) {
+                addXP(score * 20);
+            }
+            if (score >= 4) {
+                state.completed.ex4 = true;
+                showEncouragement('success', `Parfait (${score}/5) !`, 'Vous avez achevé l’ensemble du parcours technique. Découvrez votre bilan !');
+            } else {
+                showEncouragement('retry', `Score : ${score}/5`, 'Vérifiez la clé de correction pour bien associer chaque procédé à son effet.');
+            }
+            renderNavStepper();
+            updateHeaderStats();
+            renderCurrentPage();
+        }
+
+        function resetEx4() {
+            state.ex4Matches = {};
+            state.ex4SelectedLeft = null;
+            state.ex4Checked = false;
+            hideEncouragement();
+            renderCurrentPage();
+        }
+
+        // --- PAGE 5: BILAN & RECOMPENSES ---
+        function renderBilanPage(container) {
+            const doneCount = Object.values(state.completed).filter(Boolean).length;
+            const maxXP = 400;
+            const pct = Math.min(100, Math.round((state.xp / maxXP) * 100));
+
+            const badges = [
+                { title: "Œil de Lynx", desc: "Réussir la discrimination sémantique (Ex. 1)", unlocked: state.completed.ex1, icon: "👁️" },
+                { title: "Plume de Critique", desc: "Compléter l'analyse sur Monet (Ex. 2)", unlocked: state.completed.ex2, icon: "✒️" },
+                { title: "Académicien C1", desc: "Maîtriser la reformulation technique (Ex. 3)", unlocked: state.completed.ex3, icon: "🎓" },
+                { title: "Maître Coloriste", desc: "Réussir les collocations picturales (Ex. 4)", unlocked: state.completed.ex4, icon: "🎨" }
+            ];
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-10 border border-stone-200 shadow-sm text-center">
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-500 to-rose-600 text-white text-4xl flex items-center justify-center shadow-lg mb-4">
+                        🏆
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Bilan de l'Atelier</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Félicitations pour votre parcours !</h2>
+                    <p class="text-stone-600 max-w-xl mx-auto mt-2 text-sm sm:text-base">
+                        Vous avez exploré les 29 termes fondamentaux de la peinture en français. Voici le récapitulatif de vos performances artistiques et linguistiques.
+                    </p>
+
+                    <!-- Key Metrics -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto my-8">
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                            <span class="block text-xs font-semibold text-amber-800 uppercase">Score Total</span>
+                            <span class="text-2xl sm:text-3xl font-bold text-amber-900 mt-1 block">${state.xp} XP</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200">
+                            <span class="block text-xs font-semibold text-orange-800 uppercase">Meilleure Série</span>
+                            <span class="text-2xl sm:text-3xl font-bold text-orange-900 mt-1 block">🔥 ${state.maxStreak}</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <span class="block text-xs font-semibold text-emerald-800 uppercase">Modules Validés</span>
+                            <span class="text-2xl sm:text-3xl font-bold text-emerald-900 mt-1 block">${doneCount} / 4</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="max-w-xl mx-auto mb-8 text-left">
+                        <div class="flex justify-between text-xs font-semibold text-stone-600 mb-1.5">
+                            <span>Maîtrise globale du référentiel</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+                            <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-700" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Badges Grid -->
+                    <div class="max-w-2xl mx-auto text-left">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-stone-400 mb-3">Vos distinctions d'atelier</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${badges.map(b => `
+                                <div class="p-4 rounded-2xl border flex items-center gap-3.5 ${b.unlocked ? 'bg-white border-amber-300 shadow-xs' : 'bg-stone-50 border-stone-200 opacity-55'}">
+                                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${b.unlocked ? 'bg-amber-100' : 'bg-stone-200 grayscale'}">
+                                        ${b.icon}
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <h4 class="font-bold text-sm text-stone-900">${b.title}</h4>
+                                            ${b.unlocked ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Débloqué</span>' : ''}
+                                        </div>
+                                        <p class="text-xs text-stone-500 mt-0.5">${b.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Bottom Buttons -->
+                    <div class="mt-8 pt-6 border-t border-stone-100 flex flex-wrap justify-center gap-3">
+                        <button onclick="navigateTo('lexique')" class="px-5 py-3 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 text-sm font-semibold transition">
+                            Revoir le lexique complet
+                        </button>
+                        <button onclick="resetProgress()" class="px-5 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition">
+                            Refaire tout le parcours ↻
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 6. QUICK LEXICON DRAWER & RESET
+        // ==========================================
+        function toggleLexiconDrawer() {
+            const drawer = document.getElementById('lexicon-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function renderDrawerLexicon(query = '') {
+            const container = document.getElementById('drawer-content');
+            const items = LEXICON.filter(i => 
+                i.term.toLowerCase().includes(query.toLowerCase()) || 
+                i.def.toLowerCase().includes(query.toLowerCase())
+            );
+            container.innerHTML = items.map(item => `
+                <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold text-sm text-stone-900">${item.term}</span>
+                        <span class="text-[10px] text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-full">${item.cat}</span>
+                    </div>
+                    <p class="text-xs text-stone-600 leading-relaxed">${item.def}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterDrawerLexicon() {
+            const val = document.getElementById('drawer-search').value;
+            renderDrawerLexicon(val);
+        }
+
+        function resetProgress() {
+            state = {
+                currentPage: 'lexique',
+                xp: 0,
+                streak: 0,
+                maxStreak: 0,
+                lexiconFilter: 'Toutes',
+                lexiconSearch: '',
+                ex1Answers: {},
+                ex1Checked: false,
+                ex2Answers: Array(12).fill(''),
+                ex2ActiveBlank: 0,
+                ex2Checked: false,
+                ex3Answers: {},
+                ex3Checked: false,
+                ex4SelectedLeft: null,
+                ex4Matches: {},
+                ex4Checked: false,
+                completed: { ex1: false, ex2: false, ex3: false, ex4: false }
+            };
+            hideEncouragement();
+            updateHeaderStats();
+            renderNavStepper();
+            renderCurrentPage();
+        }
+    </script>
+</body>
+</html>
